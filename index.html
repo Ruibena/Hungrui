@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5efe0">
+<title>Hungrui 🍔 — Vintage Diner Diet Tracker</title>
+<style>
+/* ===== ROOT / RESET ===== */
+:root {
+  --ink: #241a12;
+  --cream: #f5e9cf;
+  --cream-2: #ecd9ae;
+  --red: #ef4530;
+  --orange: #ff8a1e;
+  --yellow: #f6ae2d;
+  --green: #6fb238;
+  --teal: #1c9c92;
+  --blue: #3d7ab8;
+  --purple: #8a4fae;
+  --pink: #f2568c;
+  --olive: #5c7a29;
+  --tan: #d9a463;
+  --brown: #8a5a34;
+  --white-glove: #fffdf8;
+  --shadow-offset: 4px;
+  --radius: 22px;
+  --radius-sm: 14px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--cream);
+  background-image:
+    radial-gradient(circle at 8% 8%, var(--cream-2) 0, transparent 38%),
+    radial-gradient(circle at 92% 18%, var(--cream-2) 0, transparent 38%),
+    radial-gradient(circle at 50% 100%, var(--cream-2) 0, transparent 45%);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  min-height: 100vh;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+h1, h2, h3 {
+  margin: 0;
+  font-family: -apple-system, 'Segoe UI Rounded', 'SF Pro Rounded', system-ui, sans-serif;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+}
+p { margin: 0; }
+button, input { font-family: inherit; }
+img { max-width: 100%; display: block; }
+.hidden { display: none !important; }
+
+/* ===== GROOVY ACCENT UTILITIES ===== */
+.double-rule {
+  outline: 2px solid var(--red);
+  outline-offset: -7px;
+}
+.deco {
+  position: absolute;
+  pointer-events: none;
+  width: 22px;
+  height: 22px;
+}
+.deco-star { color: var(--yellow); animation: twinkle 2.6s ease-in-out infinite; }
+.deco-star.c-red { color: var(--red); }
+.deco-star.c-teal { color: var(--teal); }
+.deco-char { width: 38px; height: 43px; opacity: 0.9; }
+@keyframes twinkle {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  50% { transform: scale(0.8) rotate(15deg); opacity: 0.7; }
+}
+
+/* ===== APP LAYOUT ===== */
+#app { max-width: 1000px; margin: 0 auto; padding: 16px 16px 110px; }
+
+.app-header {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 14px 18px;
+  background: var(--white-glove);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--ink);
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand h1 {
+  font-size: clamp(1.35rem, 4vw, 2rem);
+  color: var(--red);
+  text-shadow: 2px 2px 0 var(--yellow);
+}
+.header-controls {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: nowrap; flex: 1 1 100%; min-width: 0;
+}
+.date-nav { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+.date-pill {
+  position: relative;
+  min-width: 112px;
+  text-align: center;
+  padding: 8px 14px;
+  background: var(--yellow);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  font-weight: 800;
+  cursor: pointer;
+  user-select: none;
+}
+.date-pill input[type="date"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+.goal-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px;
+  background: var(--teal);
+  color: var(--white-glove);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-size: 0.85rem;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.goal-chip:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.icon-btn {
+  width: 40px; height: 40px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--white-glove);
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  font-size: 1.2rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--ink);
+  flex: none;
+}
+.icon-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+.icon-btn:disabled { opacity: 0.3; cursor: not-allowed; box-shadow: none; }
+
+/* ===== PROGRESS PANEL ===== */
+.progress-panel {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  background: var(--white-glove);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--ink);
+  padding: 18px 16px;
+  margin-bottom: 24px;
+}
+.ring-wrap { position: relative; width: 122px; height: 122px; }
+.ring circle { fill: none; }
+.ring-track { stroke: rgba(74, 44, 29, 0.14); stroke-width: 14; }
+.ring-fill {
+  stroke: var(--green);
+  stroke-width: 14;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 70px 70px;
+  transition: stroke-dashoffset 0.6s ease, stroke 0.4s ease;
+}
+.ring-fill.status-over { stroke: var(--red); }
+.ring-fill.status-under { stroke: var(--green); }
+.ring-fill.status-exact { stroke: var(--blue); }
+.ring-fill.status-no-goal { stroke: var(--cream-2); }
+.ring-center {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+#progress-total { font-size: 1.55rem; font-weight: 900; }
+.ring-sub { font-size: 0.78rem; font-weight: 700; opacity: 0.65; }
+.progress-status { font-weight: 800; font-size: 1.05rem; text-align: center; }
+.progress-status.status-over { color: var(--red); }
+.progress-status.status-under { color: var(--green); }
+.progress-status.status-exact { color: var(--blue); }
+
+/* ===== GALLERY ===== */
+.empty-state {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  padding: 40px 20px; text-align: center;
+  font-weight: 700; font-size: 1.1rem;
+}
+.empty-cluster { display: flex; align-items: flex-end; justify-content: center; }
+.empty-cluster .cluster-side { transform: rotate(-9deg); margin: 0 -10px 4px; }
+.empty-cluster .cluster-side.right { transform: rotate(9deg); }
+.empty-cluster .cluster-center { position: relative; z-index: 1; }
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+.food-card {
+  background: var(--white-glove);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-sm);
+  box-shadow: 3px 3px 0 var(--ink);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.food-card:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.food-card img {
+  width: 100%; aspect-ratio: 1 / 1; object-fit: cover;
+  border-bottom: 3px solid var(--ink);
+  background: var(--cream-2);
+}
+.food-card .food-card-info {
+  padding: 8px 10px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 6px;
+  font-weight: 800; font-size: 0.85rem;
+}
+.food-card .food-card-name {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.food-card .food-card-cal {
+  background: var(--yellow);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  white-space: nowrap;
+  flex: none;
+}
+
+/* ===== FAB ===== */
+.fab {
+  position: fixed; right: 20px; bottom: 24px;
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: var(--pink);
+  color: var(--white-glove);
+  border: 4px solid var(--ink);
+  font-size: 2rem; font-weight: 900;
+  line-height: 1;
+  box-shadow: 4px 4px 0 var(--ink);
+  cursor: pointer;
+  z-index: 50;
+}
+.fab:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+
+/* ===== BUTTONS / INPUTS ===== */
+.btn {
+  padding: 12px 20px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-size: 0.85rem;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--ink);
+  background: var(--white-glove);
+}
+.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.btn-primary { background: var(--green); color: var(--white-glove); }
+.btn-danger { background: var(--red); color: var(--white-glove); }
+.btn-ghost { background: var(--white-glove); }
+.btn-block { width: 100%; text-align: center; }
+
+input[type="number"], input[type="text"], input[type="search"] {
+  padding: 12px 16px; border: 3px solid var(--ink); border-radius: var(--radius-sm);
+  font-size: 1rem; font-weight: 700; width: 100%;
+}
+label { font-weight: 800; font-size: 0.85rem; }
+
+/* ===== MODALS ===== */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(74,44,29,0.55);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 100;
+}
+.modal-overlay.open { display: flex; }
+.modal-card {
+  background: var(--cream);
+  border: 3px solid var(--ink);
+  border-radius: 20px 20px 0 0;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 -4px 0 var(--ink);
+}
+.modal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 3px solid var(--ink);
+  background: var(--white-glove);
+  position: sticky; top: 0;
+  border-radius: 20px 20px 0 0;
+  z-index: 2;
+}
+.modal-title { display: flex; align-items: center; gap: 8px; }
+.modal-icon { flex: none; }
+.modal-head-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.modal-head-left .modal-title { min-width: 0; }
+.modal-body { padding: 18px 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+
+/* ===== CAPTURE STEP ===== */
+.capture-choice { display: flex; flex-direction: column; gap: 10px; }
+.photo-picker-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 36px 20px;
+  border: 3px dashed var(--ink);
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  background: var(--yellow);
+  text-align: center;
+}
+.photo-picker-icon { font-size: 2.6rem; }
+.camera-view-wrap video {
+  width: 100%; aspect-ratio: 4 / 3; object-fit: cover;
+  border-radius: var(--radius); border: 3px solid var(--ink);
+  background: #000;
+}
+.capture-preview-wrap img {
+  width: 100%; border-radius: var(--radius); border: 3px solid var(--ink);
+}
+.capture-actions { display: flex; gap: 10px; margin-top: 12px; }
+.capture-actions .btn { flex: 1; }
+
+/* ===== FOOD PICK ===== */
+.food-categories { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.category-pill {
+  flex: none; padding: 7px 13px;
+  border: 2px solid var(--ink); border-radius: 999px;
+  background: var(--white-glove); font-weight: 700; font-size: 0.78rem;
+  text-transform: uppercase; letter-spacing: 0.03em;
+  cursor: pointer; white-space: nowrap;
+}
+.category-pill.active { background: var(--purple); color: var(--white-glove); }
+.cat-icon { vertical-align: -5px; margin-right: 1px; }
+.food-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  max-height: 46vh; overflow-y: auto; padding: 2px;
+}
+.food-item-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 10px 6px;
+  border: 3px solid var(--ink); border-radius: var(--radius-sm);
+  background: var(--white-glove); cursor: pointer;
+  font-weight: 700; font-size: 0.72rem; text-align: center;
+}
+.food-item-btn .emoji { font-size: 1.8rem; }
+.food-item-btn .cal { opacity: 0.55; font-size: 0.68rem; }
+.food-item-btn:active { animation: stamp-thump 0.35s ease; }
+
+/* ===== PORTION / DETAIL ===== */
+.portion-food-preview {
+  display: flex; align-items: center; gap: 10px;
+  font-weight: 800; font-size: 1.1rem;
+  background: var(--white-glove); border: 3px solid var(--ink);
+  border-radius: var(--radius-sm); padding: 10px 14px;
+}
+.portion-food-preview .emoji { font-size: 2rem; }
+.portion-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.portion-btn {
+  padding: 10px 4px; border: 3px solid var(--ink); border-radius: var(--radius-sm);
+  background: var(--white-glove); font-weight: 800; cursor: pointer; font-size: 0.85rem;
+  text-transform: uppercase;
+}
+.portion-btn.active { background: var(--teal); color: var(--white-glove); }
+.calorie-preview { font-size: 1.3rem; font-weight: 900; text-align: center; }
+.custom-calorie-wrap { display: flex; flex-direction: column; gap: 10px; }
+.detail-photo { width: 100%; border-radius: var(--radius); border: 3px solid var(--ink); }
+.detail-actions { display: flex; gap: 10px; }
+.detail-actions .btn { flex: 1; }
+
+/* ===== CUSTOM FOOD SAVE ===== */
+.save-custom-row {
+  display: flex; align-items: center; gap: 8px;
+  font-weight: 700; font-size: 0.85rem; cursor: pointer;
+  text-transform: none;
+}
+.save-custom-row input[type="checkbox"] { width: 18px; height: 18px; flex: none; }
+.custom-emoji-picker { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.emoji-swatch {
+  width: 40px; height: 40px;
+  border: 2px solid var(--ink); border-radius: var(--radius-sm);
+  background: var(--white-glove); font-size: 1.3rem;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.emoji-swatch.active { background: var(--yellow); }
+
+/* ===== CALENDAR ===== */
+.calendar-nav { display: flex; align-items: center; justify-content: space-between; }
+.calendar-month-label { font-weight: 800; font-size: 1.05rem; }
+.calendar-weekdays {
+  display: grid; grid-template-columns: repeat(7, 1fr);
+  text-align: center; font-weight: 800; font-size: 0.72rem; opacity: 0.6; margin-top: 6px;
+  text-transform: uppercase;
+}
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 6px; }
+.calendar-cell {
+  aspect-ratio: 1 / 1; border: 2px solid var(--ink); border-radius: var(--radius-sm);
+  background: var(--cream-2); font-weight: 800; cursor: pointer; font-size: 0.85rem;
+  display: flex; align-items: center; justify-content: center; color: var(--ink);
+}
+.calendar-cell-empty { border: none; background: transparent; cursor: default; }
+.calendar-cell.cal-under { background: var(--green); color: var(--white-glove); }
+.calendar-cell.cal-over { background: var(--red); color: var(--white-glove); }
+.calendar-cell.cal-today { box-shadow: 0 0 0 3px var(--yellow); }
+.calendar-cell.cal-selected { outline: 2px solid var(--ink); outline-offset: 2px; }
+.calendar-cell.cal-future { opacity: 0.3; cursor: not-allowed; }
+.calendar-legend {
+  display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.8rem;
+  justify-content: center; flex-wrap: wrap; margin-top: 4px;
+}
+.legend-dot { width: 14px; height: 14px; border-radius: 4px; display: inline-block; border: 2px solid var(--ink); }
+.legend-green { background: var(--green); }
+.legend-red { background: var(--red); }
+.calendar-goal-hint { text-align: center; font-weight: 700; font-size: 0.8rem; opacity: 0.7; }
+
+/* ===== TOAST ===== */
+.toast-container {
+  position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; gap: 8px; z-index: 200;
+  width: min(90vw, 380px);
+  pointer-events: none;
+}
+.toast {
+  padding: 12px 16px; border: 3px solid var(--ink); border-radius: var(--radius-sm);
+  background: var(--white-glove); font-weight: 700; box-shadow: 3px 3px 0 var(--ink);
+  display: flex; align-items: center; gap: 8px;
+  animation: toast-in 0.25s ease;
+}
+.toast.success { background: var(--green); color: var(--white-glove); }
+.toast.error { background: var(--red); color: var(--white-glove); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-10px);} to { opacity: 1; transform: translateY(0);} }
+
+/* ===== CHARACTERS / ANIMATIONS ===== */
+.mascot { overflow: visible; flex: none; }
+.mascot-wobble { animation: char-dance 2.8s ease-in-out infinite; transform-origin: 50% 100%; }
+.mascot-wobble:nth-of-type(2n) { animation-delay: -0.4s; }
+@keyframes char-dance {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  50% { transform: rotate(4deg) translateY(-3px); }
+}
+@keyframes stamp-thump {
+  0% { transform: scale(1) rotate(0deg); }
+  30% { transform: scale(0.88) rotate(-3deg); }
+  55% { transform: scale(1.06) rotate(2deg); }
+  75% { transform: scale(0.97) rotate(-1deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+.bounce-once { animation: stamp-thump 0.45s ease; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 430px) {
+  .app-header { padding: 12px 14px; gap: 8px; }
+  .header-controls { gap: 6px; }
+  .date-nav { gap: 4px; }
+  .icon-btn { width: 34px; height: 34px; font-size: 1.05rem; }
+  .date-pill { min-width: 84px; padding: 6px 8px; font-size: 0.85rem; }
+  .goal-chip { padding: 6px 10px; font-size: 0.72rem; gap: 4px; }
+}
+@media (min-width: 600px) {
+  .gallery-grid { grid-template-columns: repeat(3, 1fr); }
+  .app-header { flex-wrap: nowrap; }
+}
+@media (min-width: 900px) {
+  .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .modal-overlay { align-items: center; }
+  .modal-card { max-width: 480px; border-radius: 20px; box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--ink); }
+  .modal-head { border-radius: 20px 20px 0 0; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="app-header double-rule">
+    <svg class="deco deco-star c-teal" style="top:10px; left:16px;" viewBox="0 0 24 24" aria-hidden="true"><use href="#star-sparkle"></use></svg>
+    <svg class="deco deco-star c-red" style="top:12px; right:14px;" viewBox="0 0 24 24" aria-hidden="true"><use href="#star-sparkle"></use></svg>
+    <div class="brand">
+      <svg class="mascot mascot-wobble" width="44" height="54" viewBox="0 0 140 160" aria-hidden="true"><use href="#char-avocado"></use></svg>
+      <h1>Hungrui</h1>
+    </div>
+    <div class="header-controls">
+      <div class="date-nav">
+        <button id="prev-day-btn" class="icon-btn" aria-label="Previous day">‹</button>
+        <div class="date-pill">
+          <span id="date-label">Today</span>
+          <input type="date" id="date-nav-input" aria-label="Jump to date">
+        </div>
+        <button id="next-day-btn" class="icon-btn" aria-label="Next day">›</button>
+        <button id="calendar-btn" class="icon-btn" type="button" aria-label="Open calendar view">📅</button>
+      </div>
+      <button id="goal-chip" class="goal-chip" aria-label="Edit daily calorie goal">
+        🎯 <span id="goal-chip-value">2000</span> cal
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section id="progress-panel" class="progress-panel">
+      <svg class="deco deco-star c-red" style="top:16px; left:20px;" viewBox="0 0 24 24" aria-hidden="true"><use href="#star-sparkle"></use></svg>
+      <svg class="deco deco-star c-teal" style="top:100px; right:16px;" viewBox="0 0 24 24" aria-hidden="true"><use href="#star-sparkle"></use></svg>
+      <svg class="mascot mascot-wobble deco deco-char" style="bottom:8px; left:8px;" viewBox="0 0 140 160" aria-hidden="true"><use href="#char-strawberry"></use></svg>
+      <svg class="mascot mascot-wobble deco deco-char" style="top:6px; right:12px;" viewBox="0 0 140 160" aria-hidden="true"><use href="#char-pizza"></use></svg>
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 140 140" width="122" height="122" aria-hidden="true">
+          <circle class="ring-track" cx="70" cy="70" r="60"></circle>
+          <circle id="ring-fill" class="ring-fill" cx="70" cy="70" r="60"></circle>
+        </svg>
+        <div class="ring-center">
+          <div id="progress-total">0</div>
+          <div class="ring-sub">of <span id="progress-goal">2000</span> cal</div>
+        </div>
+      </div>
+      <div id="progress-status" class="progress-status">Set a daily goal to track progress</div>
+    </section>
+
+    <section id="gallery-section">
+      <div id="empty-state" class="empty-state">
+        <svg class="deco deco-star c-teal" style="top:4px; left:10%;" viewBox="0 0 24 24" aria-hidden="true"><use href="#star-sparkle"></use></svg>
+        <div class="empty-cluster">
+          <svg class="mascot mascot-wobble cluster-side" width="66" height="81" viewBox="0 0 140 160" aria-hidden="true"><use href="#char-apple"></use></svg>
+          <svg class="mascot mascot-wobble cluster-center" width="110" height="135" viewBox="0 0 140 160" aria-hidden="true"><use href="#char-donut"></use></svg>
+          <svg class="mascot mascot-wobble cluster-side right" width="66" height="81" viewBox="0 0 140 160" aria-hidden="true"><use href="#char-broccoli"></use></svg>
+        </div>
+        <p>No food logged yet. Suspicious... 👀</p>
+      </div>
+      <div id="gallery-grid" class="gallery-grid"></div>
+    </section>
+  </main>
+
+  <button id="fab-add" class="fab" aria-label="Add a meal">＋</button>
+</div>
+
+<!-- ===== MODAL: CAPTURE ===== -->
+<div id="modal-capture" class="modal-overlay">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 class="modal-title"><svg class="modal-icon" width="26" height="32" viewBox="0 0 140 160" aria-hidden="true"><use href="#char-burger"></use></svg>Add a Meal</h2>
+      <button class="icon-btn close-modal" data-close="modal-capture" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="capture-choice" class="capture-choice">
+        <label for="photo-input" id="photo-picker-label" class="photo-picker-btn">
+          <span class="photo-picker-icon">🖼️</span>
+          <span>Choose Photo</span>
+        </label>
+        <button type="button" id="camera-open-btn" class="btn btn-ghost btn-block">📷 Use Camera</button>
+      </div>
+      <input type="file" accept="image/*" id="photo-input" hidden>
+      <div id="camera-view-wrap" class="camera-view-wrap hidden">
+        <video id="camera-video" autoplay playsinline muted></video>
+        <div class="capture-actions">
+          <button id="camera-cancel-btn" type="button" class="btn btn-ghost">Cancel</button>
+          <button id="camera-snap-btn" type="button" class="btn btn-primary">📸 Snap Photo</button>
+        </div>
+      </div>
+      <div id="capture-preview-wrap" class="capture-preview-wrap hidden">
+        <img id="capture-preview" alt="Meal preview">
+        <div class="capture-actions">
+          <button id="retake-btn" type="button" class="btn btn-ghost">Retake</button>
+          <button id="use-photo-btn" type="button" class="btn btn-primary">Use Photo →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: FOOD PICK ===== -->
+<div id="modal-food-pick" class="modal-overlay">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-head-left">
+        <button id="food-pick-back-btn" type="button" class="icon-btn" aria-label="Back">‹</button>
+        <h2 class="modal-title"><svg class="modal-icon" width="26" height="32" viewBox="0 0 140 160" aria-hidden="true"><use href="#char-avocado"></use></svg>What did you eat?</h2>
+      </div>
+      <button class="icon-btn close-modal" data-close="modal-food-pick" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="search" id="food-search" placeholder="Search foods…">
+      <div id="food-categories" class="food-categories"></div>
+      <div id="food-grid" class="food-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: PORTION ===== -->
+<div id="modal-portion" class="modal-overlay">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-head-left">
+        <button id="portion-back-btn" type="button" class="icon-btn" aria-label="Back">‹</button>
+        <h2 class="modal-title"><svg class="modal-icon" width="26" height="32" viewBox="0 0 140 160" aria-hidden="true"><use href="#char-orange"></use></svg>How much?</h2>
+      </div>
+      <button class="icon-btn close-modal" data-close="modal-portion" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="portion-food-preview" class="portion-food-preview"></div>
+      <div id="portion-grid" class="portion-grid"></div>
+      <div id="custom-calorie-wrap" class="custom-calorie-wrap hidden">
+        <div>
+          <label for="custom-food-name-input">Food name</label>
+          <input type="text" id="custom-food-name-input" placeholder="e.g. Mom's Lasagna" maxlength="40">
+        </div>
+        <div>
+          <label for="custom-calorie-input">Calories (optional)</label>
+          <input type="number" id="custom-calorie-input" min="0" step="5" placeholder="Leave blank to skip">
+        </div>
+        <div id="custom-save-wrap">
+          <label class="save-custom-row">
+            <input type="checkbox" id="save-custom-checkbox"> Save as a quick-pick for next time
+          </label>
+          <div id="custom-emoji-picker-wrap" class="hidden">
+            <label>Choose an icon</label>
+            <div id="custom-emoji-picker" class="custom-emoji-picker"></div>
+          </div>
+        </div>
+      </div>
+      <div id="calorie-preview" class="calorie-preview">≈ 0 cal</div>
+      <button id="save-entry-btn" type="button" class="btn btn-primary btn-block">Log it! 🎉</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: ENTRY DETAIL ===== -->
+<div id="modal-entry-detail" class="modal-overlay">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 class="modal-title"><svg class="modal-icon" width="26" height="32" viewBox="0 0 140 160" aria-hidden="true"><use href="#char-apple"></use></svg>Edit Entry</h2>
+      <button class="icon-btn close-modal" data-close="modal-entry-detail" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <img id="detail-photo" class="detail-photo" alt="Meal photo">
+      <div id="detail-food-preview" class="portion-food-preview"></div>
+      <button id="detail-change-food-btn" type="button" class="btn btn-ghost btn-block">Change Food</button>
+      <div id="detail-portion-grid" class="portion-grid"></div>
+      <div class="custom-calorie-wrap">
+        <label for="detail-calorie-input">Calories (optional)</label>
+        <input type="number" id="detail-calorie-input" min="0" step="5" placeholder="Leave blank to skip">
+      </div>
+      <div class="detail-actions">
+        <button id="detail-delete-btn" type="button" class="btn btn-danger">Delete</button>
+        <button id="detail-save-btn" type="button" class="btn btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: GOAL ===== -->
+<div id="modal-goal" class="modal-overlay">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 class="modal-title"><svg class="modal-icon" width="26" height="32" viewBox="0 0 140 160" aria-hidden="true"><use href="#char-broccoli"></use></svg>Daily Calorie Goal</h2>
+      <button class="icon-btn close-modal" data-close="modal-goal" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <label for="goal-input">Goal (calories / day)</label>
+      <input type="number" id="goal-input" min="0" step="50">
+      <button id="goal-save-btn" type="button" class="btn btn-primary btn-block">Save Goal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL: CALENDAR ===== -->
+<div id="modal-calendar" class="modal-overlay">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 class="modal-title"><svg class="modal-icon" width="26" height="32" viewBox="0 0 140 160" aria-hidden="true"><use href="#char-donut"></use></svg>Calendar</h2>
+      <button class="icon-btn close-modal" data-close="modal-calendar" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="calendar-nav">
+        <button id="cal-prev-month" class="icon-btn" type="button" aria-label="Previous month">‹</button>
+        <div id="cal-month-label" class="calendar-month-label">Month Year</div>
+        <button id="cal-next-month" class="icon-btn" type="button" aria-label="Next month">›</button>
+      </div>
+      <div class="calendar-weekdays">
+        <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+      </div>
+      <div id="calendar-grid" class="calendar-grid"></div>
+      <div id="calendar-goal-hint" class="calendar-goal-hint hidden">Set a daily goal to see day colors.</div>
+      <div class="calendar-legend">
+        <svg class="mascot mascot-wobble" width="26" height="30" viewBox="0 0 140 160" aria-hidden="true"><use href="#char-strawberry"></use></svg>
+        <span class="legend-dot legend-green"></span> Ok sexy
+        <span class="legend-dot legend-red"></span> Womp womp
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container"></div>
+
+<!-- ===== SVG DEFS: PAPER-CUTOUT CHARACTERS ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- decorative scatter -->
+    <symbol id="star-sparkle" viewBox="0 0 24 24">
+      <path d="M12 0 C12.8 6.5 13 9.5 24 12 C13 14.5 12.8 17.5 12 24 C11.2 17.5 11 14.5 0 12 C11 9.5 11.2 6.5 12 0 Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="char-apple" viewBox="0 0 140 160">
+      <defs><filter id="pw-apple" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="6"/></filter></defs>
+      <ellipse cx="70" cy="148" rx="30" ry="6" fill="#241a12" opacity="0.1"/><path d="M70 34 C42 34 24 58 26 88 C28 118 46 138 70 138 C94 138 112 118 114 88 C116 58 98 34 70 34 Z" fill="#c72f1c" transform="rotate(-6 70 86) translate(6 4)" filter="url(#pw-apple)"/><path d="M70 34 C42 34 24 58 26 88 C28 118 46 138 70 138 C94 138 112 118 114 88 C116 58 98 34 70 34 Z" fill="#e8432f" transform="rotate(3 70 86)" filter="url(#pw-apple)"/><path d="M62 22 Q76 10 88 20 Q76 28 62 20Z" fill="#6fb238" transform="rotate(8 75 21)" filter="url(#pw-apple)"/><g transform="rotate(3 70 86)"><circle cx="52" cy="86" r="5" fill="#241a12"/><circle cx="88" cy="90" r="5" fill="#241a12"/><path d="M58 106 Q70 114 82 108" stroke="#241a12" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>
+    </symbol>
+
+    <symbol id="char-burger" viewBox="0 0 140 160">
+      <defs><filter id="pw-burger" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="9" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="6"/></filter></defs>
+      <ellipse cx="70" cy="148" rx="34" ry="6" fill="#241a12" opacity="0.1"/><ellipse cx="70" cy="52" rx="48" ry="27" fill="#c98620" transform="rotate(-4 70 52) translate(5 4)" filter="url(#pw-burger)"/><ellipse cx="70" cy="52" rx="48" ry="27" fill="#f6ae2d" transform="rotate(3 70 52)" filter="url(#pw-burger)"/><path d="M22 70 Q70 86 118 70 L114 82 Q70 96 26 82 Z" fill="#5c7a29" transform="rotate(-2 70 78)" filter="url(#pw-burger)"/><rect x="24" y="80" width="92" height="24" rx="6" fill="#8a5a34" transform="rotate(2 70 92)" filter="url(#pw-burger)"/><ellipse cx="70" cy="118" rx="46" ry="20" fill="#d99423" transform="rotate(-3 70 118) translate(4 4)" filter="url(#pw-burger)"/><ellipse cx="70" cy="118" rx="46" ry="20" fill="#f6ae2d" transform="rotate(2 70 118)" filter="url(#pw-burger)"/><g transform="rotate(3 70 52)"><circle cx="52" cy="46" r="4" fill="#241a12"/><circle cx="86" cy="46" r="4" fill="#241a12"/><path d="M58 62 Q70 68 82 62" stroke="#241a12" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>
+    </symbol>
+
+    <symbol id="char-donut" viewBox="0 0 140 160">
+      <defs><filter id="pw-donut" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="14" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="6"/></filter></defs>
+      <ellipse cx="70" cy="148" rx="32" ry="6" fill="#241a12" opacity="0.1"/><circle cx="70" cy="66" r="46" fill="#b8823d" transform="rotate(-4 70 66) translate(5 4)" filter="url(#pw-donut)"/><circle cx="70" cy="66" r="46" fill="#d9a463" transform="rotate(3 70 66)" filter="url(#pw-donut)"/><circle cx="70" cy="66" r="17" fill="#f5e9cf" transform="rotate(3 70 66)" filter="url(#pw-donut)"/><path d="M24 50 Q70 20 116 50 Q92 64 70 64 Q48 64 24 50Z" fill="#f2568c" transform="rotate(2 70 44)" filter="url(#pw-donut)"/><rect x="36" y="30" width="7" height="13" rx="3" fill="#1c9c92" transform="rotate(-20 39 36)" filter="url(#pw-donut)"/><rect x="92" y="32" width="7" height="13" rx="3" fill="#ef4530" transform="rotate(20 95 38)" filter="url(#pw-donut)"/><g transform="rotate(3 70 66)"><circle cx="50" cy="98" r="5" fill="#241a12"/><circle cx="90" cy="98" r="5" fill="#241a12"/><path d="M56 112 Q70 120 84 112" stroke="#241a12" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>
+    </symbol>
+
+    <symbol id="char-avocado" viewBox="0 0 140 160">
+      <defs><filter id="pw-avocado" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="19" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="6"/></filter></defs>
+      <ellipse cx="70" cy="138" rx="30" ry="6" fill="#241a12" opacity="0.1"/><path d="M70 18 C40 18 26 54 28 84 C30 114 46 128 70 128 C94 128 110 114 112 84 C114 54 100 18 70 18 Z" fill="#375a18" transform="rotate(-5 70 73) translate(5 4)" filter="url(#pw-avocado)"/><path d="M70 18 C40 18 26 54 28 84 C30 114 46 128 70 128 C94 128 110 114 112 84 C114 54 100 18 70 18 Z" fill="#6fb238" transform="rotate(3 70 73)" filter="url(#pw-avocado)"/><circle cx="70" cy="98" r="20" fill="#b8823d" transform="rotate(-3 70 98) translate(3 3)" filter="url(#pw-avocado)"/><circle cx="70" cy="98" r="20" fill="#d9a463" transform="rotate(2 70 98)" filter="url(#pw-avocado)"/><g transform="rotate(3 70 73)"><circle cx="52" cy="52" r="5" fill="#241a12"/><circle cx="88" cy="52" r="5" fill="#241a12"/><path d="M58 68 Q70 76 82 68" stroke="#241a12" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>
+    </symbol>
+
+    <symbol id="char-broccoli" viewBox="0 0 140 160">
+      <defs><filter id="pw-broccoli" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="24" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="6"/></filter></defs>
+      <ellipse cx="72" cy="148" rx="32" ry="6" fill="#241a12" opacity="0.1"/><rect x="58" y="90" width="24" height="38" rx="9" fill="#b8823d" transform="translate(4 4)" filter="url(#pw-broccoli)"/><rect x="58" y="90" width="24" height="38" rx="9" fill="#d9a463" filter="url(#pw-broccoli)"/><g transform="translate(3 3)"><circle cx="48" cy="54" r="24" fill="#375a18" filter="url(#pw-broccoli)"/><circle cx="78" cy="44" r="27" fill="#375a18" filter="url(#pw-broccoli)"/><circle cx="100" cy="60" r="20" fill="#375a18" filter="url(#pw-broccoli)"/><circle cx="66" cy="72" r="23" fill="#375a18" filter="url(#pw-broccoli)"/></g><circle cx="48" cy="52" r="24" fill="#6fb238" filter="url(#pw-broccoli)"/><circle cx="78" cy="42" r="27" fill="#6fb238" filter="url(#pw-broccoli)"/><circle cx="100" cy="58" r="20" fill="#6fb238" filter="url(#pw-broccoli)"/><circle cx="66" cy="70" r="23" fill="#6fb238" filter="url(#pw-broccoli)"/><circle cx="56" cy="66" r="5" fill="#241a12"/><circle cx="80" cy="66" r="5" fill="#241a12"/><path d="M58 80 Q68 88 78 80" stroke="#241a12" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="char-orange" viewBox="0 0 140 160">
+      <defs><filter id="pw-orange" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="29" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="6"/></filter></defs>
+      <ellipse cx="70" cy="148" rx="30" ry="6" fill="#241a12" opacity="0.1"/><circle cx="70" cy="78" r="46" fill="#cc6e12" transform="rotate(-4 70 78) translate(5 4)" filter="url(#pw-orange)"/><circle cx="70" cy="78" r="46" fill="#ff8a1e" transform="rotate(3 70 78)" filter="url(#pw-orange)"/><path d="M70 32 Q65 20 74 12" stroke="#241a12" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M68 16 Q80 4 92 12 Q80 20 68 16Z" fill="#6fb238" transform="rotate(6 80 14)" filter="url(#pw-orange)"/><g transform="rotate(3 70 78)"><circle cx="52" cy="70" r="5" fill="#241a12"/><circle cx="88" cy="70" r="5" fill="#241a12"/><path d="M56 92 Q70 100 84 92" stroke="#241a12" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>
+    </symbol>
+
+    <symbol id="char-pizza" viewBox="0 0 140 160">
+      <defs><filter id="pw-pizza" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="34" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="6"/></filter></defs>
+      <ellipse cx="70" cy="148" rx="30" ry="6" fill="#241a12" opacity="0.1"/><path d="M70 20 L122 138 L18 138 Z" fill="#c98620" transform="rotate(-3 70 98) translate(5 4)" filter="url(#pw-pizza)"/><path d="M70 20 L122 138 L18 138 Z" fill="#f6ae2d" transform="rotate(2 70 98)" filter="url(#pw-pizza)"/><path d="M18 138 Q70 154 122 138 L112 124 Q70 138 28 124 Z" fill="#d9a463" transform="rotate(1 70 132)" filter="url(#pw-pizza)"/><circle cx="70" cy="56" r="8" fill="#ef4530" filter="url(#pw-pizza)"/><circle cx="48" cy="82" r="7" fill="#ef4530" filter="url(#pw-pizza)"/><circle cx="92" cy="82" r="7" fill="#ef4530" filter="url(#pw-pizza)"/><g transform="rotate(2 70 98)"><circle cx="56" cy="102" r="5" fill="#241a12"/><circle cx="86" cy="102" r="5" fill="#241a12"/><path d="M60 118 Q70 126 80 118" stroke="#241a12" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>
+    </symbol>
+
+    <symbol id="char-strawberry" viewBox="0 0 140 160">
+      <defs><filter id="pw-strawberry" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="39" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="6"/></filter></defs>
+      <ellipse cx="70" cy="152" rx="28" ry="6" fill="#241a12" opacity="0.1"/><path d="M70 44 C38 44 22 72 28 98 C34 128 52 144 70 144 C88 144 106 128 112 98 C118 72 102 44 70 44 Z" fill="#b52d1f" transform="rotate(-5 70 94) translate(5 4)" filter="url(#pw-strawberry)"/><path d="M70 44 C38 44 22 72 28 98 C34 128 52 144 70 144 C88 144 106 128 112 98 C118 72 102 44 70 44 Z" fill="#ef4530" transform="rotate(3 70 94)" filter="url(#pw-strawberry)"/><path d="M46 44 L54 28 L62 44 L70 24 L78 44 L86 28 L94 44 Z" fill="#6fb238" transform="rotate(2 70 34)" filter="url(#pw-strawberry)"/><g transform="rotate(3 70 94)"><circle cx="46" cy="86" r="2.4" fill="#f6ae2d"/><circle cx="94" cy="86" r="2.4" fill="#f6ae2d"/><circle cx="54" cy="112" r="2.4" fill="#f6ae2d"/><circle cx="86" cy="112" r="2.4" fill="#f6ae2d"/><circle cx="38" cy="102" r="2.4" fill="#f6ae2d"/><circle cx="102" cy="102" r="2.4" fill="#f6ae2d"/><circle cx="54" cy="92" r="5" fill="#241a12"/><circle cx="86" cy="92" r="5" fill="#241a12"/><path d="M58 110 Q70 118 82 110" stroke="#241a12" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>
+    </symbol>
+
+  </defs>
+</svg>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ===== CONSTANTS & FOOD DB ===== */
+  var STORAGE_KEY = 'nomlog.v1';
+  var MAX_PHOTO_EDGE = 600;
+  var JPEG_QUALITY = 0.65;
+  var JPEG_QUALITY_FALLBACK = 0.5;
+  var MAX_DATA_URL_LENGTH = 400000;
+
+  var CATEGORIES = [
+    { id: 'all', label: 'All', emoji: '✨' },
+    { id: 'mine', label: 'Mine', emoji: '⭐' },
+    { id: 'fruit', label: 'Fruit', emoji: '🍎', char: 'char-apple' },
+    { id: 'veg', label: 'Veg', emoji: '🥦', char: 'char-broccoli' },
+    { id: 'protein', label: 'Protein', emoji: '🍗' },
+    { id: 'carb', label: 'Carbs', emoji: '🍞' },
+    { id: 'fastfood', label: 'Fast Food', emoji: '🍔', char: 'char-burger' },
+    { id: 'snack', label: 'Snacks', emoji: '🍿' },
+    { id: 'drink', label: 'Drinks', emoji: '🥤' },
+    { id: 'dessert', label: 'Dessert', emoji: '🍩', char: 'char-donut' }
+  ];
+
+  var CUSTOM_EMOJI_CHOICES = ['🍽️', '🥘', '🍱', '🧆', '🥙', '🫔', '🍛', '🥫', '🧈', '🍢', '🍡', '🫕'];
+
+  var FOOD_DB = [
+    { id: 'apple', name: 'Apple', emoji: '🍎', category: 'fruit', calories: 95 },
+    { id: 'banana', name: 'Banana', emoji: '🍌', category: 'fruit', calories: 105 },
+    { id: 'orange', name: 'Orange', emoji: '🍊', category: 'fruit', calories: 62 },
+    { id: 'grapes', name: 'Grapes (cup)', emoji: '🍇', category: 'fruit', calories: 104 },
+    { id: 'strawberry', name: 'Strawberries (cup)', emoji: '🍓', category: 'fruit', calories: 49 },
+    { id: 'watermelon', name: 'Watermelon (slice)', emoji: '🍉', category: 'fruit', calories: 86 },
+    { id: 'peach', name: 'Peach', emoji: '🍑', category: 'fruit', calories: 59 },
+    { id: 'pineapple', name: 'Pineapple (cup)', emoji: '🍍', category: 'fruit', calories: 82 },
+    { id: 'broccoli', name: 'Broccoli', emoji: '🥦', category: 'veg', calories: 55 },
+    { id: 'carrot', name: 'Carrot', emoji: '🥕', category: 'veg', calories: 25 },
+    { id: 'salad', name: 'Garden Salad', emoji: '🥗', category: 'veg', calories: 150 },
+    { id: 'corn', name: 'Corn on the Cob', emoji: '🌽', category: 'veg', calories: 96 },
+    { id: 'tomato', name: 'Tomato', emoji: '🍅', category: 'veg', calories: 22 },
+    { id: 'potato', name: 'Baked Potato', emoji: '🥔', category: 'veg', calories: 161 },
+    { id: 'avocado', name: 'Avocado (half)', emoji: '🥑', category: 'veg', calories: 160 },
+    { id: 'chicken', name: 'Grilled Chicken Breast', emoji: '🍗', category: 'protein', calories: 165 },
+    { id: 'egg', name: 'Egg', emoji: '🥚', category: 'protein', calories: 78 },
+    { id: 'steak', name: 'Steak', emoji: '🥩', category: 'protein', calories: 271 },
+    { id: 'fish', name: 'Grilled Fish Fillet', emoji: '🐟', category: 'protein', calories: 206 },
+    { id: 'shrimp', name: 'Shrimp (6 pcs)', emoji: '🍤', category: 'protein', calories: 84 },
+    { id: 'tofu', name: 'Tofu (cup)', emoji: '🍢', category: 'protein', calories: 181 },
+    { id: 'beans', name: 'Beans (cup)', emoji: '🫘', category: 'protein', calories: 227 },
+    { id: 'rice', name: 'White Rice (cup)', emoji: '🍚', category: 'carb', calories: 205 },
+    { id: 'bread', name: 'Bread Slice', emoji: '🍞', category: 'carb', calories: 79 },
+    { id: 'pasta', name: 'Pasta (cup)', emoji: '🍝', category: 'carb', calories: 220 },
+    { id: 'bagel', name: 'Bagel', emoji: '🥯', category: 'carb', calories: 289 },
+    { id: 'pancakes', name: 'Pancakes (stack)', emoji: '🥞', category: 'carb', calories: 350 },
+    { id: 'cereal', name: 'Cereal (bowl)', emoji: '🥣', category: 'carb', calories: 210 },
+    { id: 'oatmeal', name: 'Oatmeal (bowl)', emoji: '🍲', category: 'carb', calories: 158 },
+    { id: 'burger', name: 'Burger', emoji: '🍔', category: 'fastfood', calories: 550 },
+    { id: 'pizza', name: 'Pizza Slice', emoji: '🍕', category: 'fastfood', calories: 285 },
+    { id: 'fries', name: 'French Fries', emoji: '🍟', category: 'fastfood', calories: 365 },
+    { id: 'hotdog', name: 'Hot Dog', emoji: '🌭', category: 'fastfood', calories: 290 },
+    { id: 'taco', name: 'Taco', emoji: '🌮', category: 'fastfood', calories: 210 },
+    { id: 'burrito', name: 'Burrito', emoji: '🌯', category: 'fastfood', calories: 445 },
+    { id: 'sandwich', name: 'Sandwich', emoji: '🥪', category: 'fastfood', calories: 350 },
+    { id: 'sushi', name: 'Sushi Roll', emoji: '🍣', category: 'fastfood', calories: 255 },
+    { id: 'chips', name: 'Potato Chips (bag)', emoji: '🥔', category: 'snack', calories: 160 },
+    { id: 'popcorn', name: 'Popcorn (bowl)', emoji: '🍿', category: 'snack', calories: 150 },
+    { id: 'nuts', name: 'Mixed Nuts (handful)', emoji: '🥜', category: 'snack', calories: 170 },
+    { id: 'pretzel', name: 'Pretzel', emoji: '🥨', category: 'snack', calories: 340 },
+    { id: 'crackers', name: 'Crackers (handful)', emoji: '🍘', category: 'snack', calories: 120 },
+    { id: 'yogurt', name: 'Yogurt Cup', emoji: '🥣', category: 'snack', calories: 150 },
+    { id: 'cheese', name: 'Cheese Slice', emoji: '🧀', category: 'snack', calories: 113 },
+    { id: 'soda', name: 'Soda', emoji: '🥤', category: 'drink', calories: 150 },
+    { id: 'coffee', name: 'Coffee w/ Milk', emoji: '☕', category: 'drink', calories: 40 },
+    { id: 'beer', name: 'Beer', emoji: '🍺', category: 'drink', calories: 154 },
+    { id: 'wine', name: 'Glass of Wine', emoji: '🍷', category: 'drink', calories: 125 },
+    { id: 'juice', name: 'Fruit Juice', emoji: '🧃', category: 'drink', calories: 110 },
+    { id: 'milk', name: 'Milk (glass)', emoji: '🥛', category: 'drink', calories: 122 },
+    { id: 'smoothie', name: 'Smoothie', emoji: '🍹', category: 'drink', calories: 220 },
+    { id: 'donut', name: 'Donut', emoji: '🍩', category: 'dessert', calories: 250 },
+    { id: 'icecream', name: 'Ice Cream Scoop', emoji: '🍦', category: 'dessert', calories: 137 },
+    { id: 'cookie', name: 'Cookie', emoji: '🍪', category: 'dessert', calories: 78 },
+    { id: 'cake', name: 'Cake Slice', emoji: '🍰', category: 'dessert', calories: 235 },
+    { id: 'chocolate', name: 'Chocolate Bar', emoji: '🍫', category: 'dessert', calories: 210 },
+    { id: 'candy', name: 'Candy', emoji: '🍬', category: 'dessert', calories: 60 },
+    { id: 'cupcake', name: 'Cupcake', emoji: '🧁', category: 'dessert', calories: 305 },
+    { id: 'custom', name: 'Custom / Other', emoji: '❓', category: 'other', calories: 0 }
+  ];
+
+  var PORTIONS = [
+    { id: 'small', label: 'Small', multiplier: 0.5 },
+    { id: 'medium', label: 'Medium', multiplier: 1 },
+    { id: 'large', label: 'Large', multiplier: 1.5 },
+    { id: 'xl', label: 'XL', multiplier: 2 }
+  ];
+  var PORTION_IDS = PORTIONS.map(function (p) { return p.id; });
+
+  /* ===== STATE / STORAGE ===== */
+  function defaultState() {
+    return { version: 1, goal: 2000, days: {}, customFoods: [] };
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || !parsed.days) return defaultState();
+      if (typeof parsed.goal !== 'number') parsed.goal = parsed.goal || 2000;
+      if (!Array.isArray(parsed.customFoods)) parsed.customFoods = [];
+      return parsed;
+    } catch (err) {
+      console.warn('Could not read saved data, resetting.', err);
+      return defaultState();
+    }
+  }
+
+  var state = loadState();
+  var lastSavedSnapshot = JSON.stringify(state);
+
+  function saveState() {
+    try {
+      var json = JSON.stringify(state);
+      localStorage.setItem(STORAGE_KEY, json);
+      lastSavedSnapshot = json;
+      return true;
+    } catch (err) {
+      console.error('Save failed', err);
+      try { state = JSON.parse(lastSavedSnapshot); } catch (e2) { state = defaultState(); }
+      showToast('Storage is full — delete some old photos to keep logging.', 'error');
+      return false;
+    }
+  }
+
+  function getAllFoods() {
+    return FOOD_DB.concat(state.customFoods || []);
+  }
+
+  function ensureDay(dateStr) {
+    if (!state.days[dateStr]) state.days[dateStr] = { entries: [] };
+    return state.days[dateStr];
+  }
+
+  function getDay(dateStr) {
+    return state.days[dateStr] || { entries: [] };
+  }
+
+  function addEntry(dateStr, entry) {
+    var day = ensureDay(dateStr);
+    day.entries.push(entry);
+    return saveState();
+  }
+
+  function updateEntry(dateStr, id, patch) {
+    var day = getDay(dateStr);
+    var idx = -1;
+    for (var i = 0; i < day.entries.length; i++) {
+      if (day.entries[i].id === id) { idx = i; break; }
+    }
+    if (idx === -1) return false;
+    day.entries[idx] = Object.assign({}, day.entries[idx], patch);
+    return saveState();
+  }
+
+  function deleteEntry(dateStr, id) {
+    var day = getDay(dateStr);
+    day.entries = day.entries.filter(function (e) { return e.id !== id; });
+    state.days[dateStr] = day;
+    return saveState();
+  }
+
+  function computeDayTotal(entries) {
+    return entries.reduce(function (sum, e) { return sum + (Number(e.calories) || 0); }, 0);
+  }
+
+  function computeProgress(total, goal) {
+    if (!goal || goal <= 0) {
+      return { status: 'no-goal', label: 'Set a daily goal to track progress', fillPct: 0 };
+    }
+    var diff = total - goal;
+    var pctDiff = Math.round(Math.abs(diff) / goal * 100);
+    var fillPct = Math.min(100, Math.round((total / goal) * 100));
+    if (diff > 0) return { status: 'over', pct: pctDiff, label: pctDiff + '% over goal', fillPct: fillPct };
+    if (diff < 0) return { status: 'under', pct: pctDiff, label: pctDiff + '% acquitted by the calorie court', fillPct: fillPct };
+    return { status: 'exact', pct: 0, label: 'Right on goal!', fillPct: 100 };
+  }
+
+  /* ===== DATE UTILS ===== */
+  function toDateStr(d) {
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+  function todayStr() { return toDateStr(new Date()); }
+  function parseDateStr(s) {
+    var parts = s.split('-').map(Number);
+    return new Date(parts[0], parts[1] - 1, parts[2]);
+  }
+  function formatDateLabel(dateStr) {
+    if (dateStr === todayStr()) return 'Today';
+    var yest = new Date();
+    yest.setDate(yest.getDate() - 1);
+    if (dateStr === toDateStr(yest)) return 'Yesterday';
+    var d = parseDateStr(dateStr);
+    return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  }
+
+  var currentDate = todayStr();
+
+  function goToDate(dateStr) {
+    if (dateStr > todayStr()) dateStr = todayStr();
+    currentDate = dateStr;
+    render();
+  }
+  function prevDay() {
+    var d = parseDateStr(currentDate);
+    d.setDate(d.getDate() - 1);
+    goToDate(toDateStr(d));
+  }
+  function nextDay() {
+    var d = parseDateStr(currentDate);
+    d.setDate(d.getDate() + 1);
+    goToDate(toDateStr(d));
+  }
+
+  /* ===== IMAGE PIPELINE ===== */
+  function resizedCanvasFrom(source, srcW, srcH) {
+    var longEdge = Math.max(srcW, srcH);
+    var scale = Math.min(1, MAX_PHOTO_EDGE / longEdge);
+    var w = Math.max(1, Math.round(srcW * scale));
+    var h = Math.max(1, Math.round(srcH * scale));
+    var canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    var ctx = canvas.getContext('2d');
+    ctx.drawImage(source, 0, 0, w, h);
+    return canvas;
+  }
+
+  function canvasToCompressedDataUrl(canvas) {
+    var dataUrl = canvas.toDataURL('image/jpeg', JPEG_QUALITY);
+    if (dataUrl.length > MAX_DATA_URL_LENGTH) {
+      dataUrl = canvas.toDataURL('image/jpeg', JPEG_QUALITY_FALLBACK);
+    }
+    return dataUrl;
+  }
+
+  function captureFromVideo(videoEl) {
+    var canvas = resizedCanvasFrom(videoEl, videoEl.videoWidth, videoEl.videoHeight);
+    return canvasToCompressedDataUrl(canvas);
+  }
+
+  function processImageFile(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || !file.type || file.type.indexOf('image/') !== 0) {
+        reject(new Error('Please choose an image file.'));
+        return;
+      }
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var canvas = resizedCanvasFrom(img, img.width, img.height);
+          var dataUrl = canvasToCompressedDataUrl(canvas);
+          URL.revokeObjectURL(url);
+          resolve(dataUrl);
+        } catch (err) {
+          URL.revokeObjectURL(url);
+          reject(err);
+        }
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error("Couldn't read that image."));
+      };
+      img.src = url;
+    });
+  }
+
+  /* ===== TOASTS ===== */
+  function showToast(message, type) {
+    var container = document.getElementById('toast-container');
+    var el = document.createElement('div');
+    el.className = 'toast' + (type ? ' ' + type : '');
+    el.textContent = message;
+    container.appendChild(el);
+    setTimeout(function () { el.remove(); }, 3200);
+  }
+  function showSuccessToast(message) {
+    var container = document.getElementById('toast-container');
+    var el = document.createElement('div');
+    el.className = 'toast success';
+    var svgNs = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(svgNs, 'svg');
+    svg.setAttribute('width', '32');
+    svg.setAttribute('height', '36');
+    svg.setAttribute('viewBox', '0 0 140 160');
+    var use = document.createElementNS(svgNs, 'use');
+    use.setAttributeNS('http://www.w3.org/1999/xlink', 'href', '#char-donut');
+    use.setAttribute('href', '#char-donut');
+    svg.appendChild(use);
+    var span = document.createElement('span');
+    span.textContent = message;
+    el.appendChild(svg);
+    el.appendChild(span);
+    container.appendChild(el);
+    setTimeout(function () { el.remove(); }, 3200);
+  }
+
+  /* ===== MODAL HELPERS ===== */
+  function showModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+    if (id === 'modal-capture') stopCamera();
+  }
+  function closeAllModals() {
+    document.querySelectorAll('.modal-overlay.open').forEach(function (m) { m.classList.remove('open'); });
+    stopCamera();
+  }
+
+  function escapeHtml(str) {
+    var div = document.createElement('div');
+    div.textContent = str == null ? '' : String(str);
+    return div.innerHTML;
+  }
+
+  /* ===== RENDER: HEADER / PROGRESS / GALLERY ===== */
+  function render() {
+    renderHeader();
+    renderProgress();
+    renderGallery();
+  }
+
+  function renderHeader() {
+    document.getElementById('date-label').textContent = formatDateLabel(currentDate);
+    var dateInput = document.getElementById('date-nav-input');
+    dateInput.value = currentDate;
+    dateInput.max = todayStr();
+    document.getElementById('next-day-btn').disabled = currentDate >= todayStr();
+    document.getElementById('goal-chip-value').textContent = state.goal || '—';
+  }
+
+  function renderProgress() {
+    var entries = getDay(currentDate).entries;
+    var total = computeDayTotal(entries);
+    var progress = computeProgress(total, state.goal);
+    document.getElementById('progress-total').textContent = total;
+    document.getElementById('progress-goal').textContent = state.goal || '—';
+
+    var ring = document.getElementById('ring-fill');
+    var circumference = 2 * Math.PI * 60;
+    ring.setAttribute('stroke-dasharray', circumference.toFixed(1));
+    ring.setAttribute('stroke-dashoffset', (circumference * (1 - (progress.fillPct || 0) / 100)).toFixed(1));
+    ring.classList.remove('status-over', 'status-under', 'status-exact', 'status-no-goal');
+    ring.classList.add('status-' + progress.status);
+
+    var statusEl = document.getElementById('progress-status');
+    statusEl.textContent = progress.label;
+    statusEl.classList.remove('status-over', 'status-under', 'status-exact');
+    if (progress.status !== 'no-goal') statusEl.classList.add('status-' + progress.status);
+  }
+
+  function renderGallery() {
+    var entries = getDay(currentDate).entries.slice().sort(function (a, b) { return b.ts - a.ts; });
+    var grid = document.getElementById('gallery-grid');
+    var empty = document.getElementById('empty-state');
+    if (!entries.length) {
+      grid.classList.add('hidden');
+      empty.classList.remove('hidden');
+      grid.innerHTML = '';
+      return;
+    }
+    empty.classList.add('hidden');
+    grid.classList.remove('hidden');
+    grid.innerHTML = entries.map(function (e) {
+      return '<div class="food-card" data-id="' + escapeHtml(e.id) + '">' +
+        '<img src="' + e.photo + '" alt="' + escapeHtml(e.foodName) + ' photo">' +
+        '<div class="food-card-info">' +
+          '<span class="food-card-name">' + escapeHtml(e.emoji) + ' ' + escapeHtml(e.foodName) + '</span>' +
+          (e.calories != null ? '<span class="food-card-cal">' + e.calories + ' cal</span>' : '') +
+        '</div>' +
+      '</div>';
+    }).join('');
+    grid.querySelectorAll('.food-card').forEach(function (card) {
+      card.addEventListener('click', function () { openEntryDetail(currentDate, card.dataset.id); });
+    });
+  }
+
+  /* ===== NEW-ENTRY FLOW STATE ===== */
+  var flowState = null; // { photoDataUrl, food, portion }
+  var foodSearchQuery = '';
+  var foodCategory = 'all';
+  var foodPickReturnTarget = 'new'; // 'new' | 'detail'
+  var editState = null; // { dateStr, id, foodOverride }
+  var selectedCustomEmoji = CUSTOM_EMOJI_CHOICES[0];
+
+  function renderPortionFoodPreview(elId, food) {
+    document.getElementById(elId).innerHTML =
+      '<span class="emoji">' + escapeHtml(food.emoji) + '</span><span>' + escapeHtml(food.name) + '</span>';
+  }
+
+  function renderPortionGrid(elId, activeId, onPick) {
+    var el = document.getElementById(elId);
+    el.innerHTML = PORTIONS.map(function (p) {
+      return '<button type="button" class="portion-btn' + (p.id === activeId ? ' active' : '') + '" data-portion="' + p.id + '">' + p.label + '</button>';
+    }).join('');
+    el.querySelectorAll('.portion-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        el.querySelectorAll('.portion-btn').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        var p = PORTIONS.filter(function (pp) { return pp.id === btn.dataset.portion; })[0];
+        onPick(p);
+      });
+    });
+  }
+
+  /* ---- Capture step ---- */
+  var photoInput = document.getElementById('photo-input');
+  var photoPickerLabel = document.getElementById('photo-picker-label');
+  var captureChoice = document.getElementById('capture-choice');
+  var cameraOpenBtn = document.getElementById('camera-open-btn');
+  var cameraViewWrap = document.getElementById('camera-view-wrap');
+  var cameraVideo = document.getElementById('camera-video');
+  var capturePreviewWrap = document.getElementById('capture-preview-wrap');
+  var capturePreview = document.getElementById('capture-preview');
+  var cameraStream = null;
+
+  function isCameraSupported() {
+    return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  }
+  if (!isCameraSupported()) {
+    cameraOpenBtn.classList.add('hidden');
+  }
+
+  function stopCamera() {
+    if (cameraStream) {
+      cameraStream.getTracks().forEach(function (t) { t.stop(); });
+      cameraStream = null;
+    }
+    cameraVideo.srcObject = null;
+    cameraViewWrap.classList.add('hidden');
+  }
+
+  function resetCaptureStep() {
+    stopCamera();
+    captureChoice.classList.remove('hidden');
+    capturePreviewWrap.classList.add('hidden');
+    capturePreview.src = '';
+  }
+
+  document.getElementById('fab-add').addEventListener('click', function () {
+    flowState = { photoDataUrl: null, food: null, portion: PORTIONS[1] };
+    resetCaptureStep();
+    showModal('modal-capture');
+  });
+
+  photoInput.addEventListener('change', function (e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    processImageFile(file).then(function (dataUrl) {
+      flowState.photoDataUrl = dataUrl;
+      capturePreview.src = dataUrl;
+      captureChoice.classList.add('hidden');
+      capturePreviewWrap.classList.remove('hidden');
+    }).catch(function (err) {
+      showToast((err && err.message) || "Couldn't load that photo, try another.", 'error');
+    }).finally(function () {
+      photoInput.value = '';
+    });
+  });
+
+  cameraOpenBtn.addEventListener('click', function () {
+    captureChoice.classList.add('hidden');
+    cameraViewWrap.classList.remove('hidden');
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
+      .then(function (stream) {
+        cameraStream = stream;
+        cameraVideo.srcObject = stream;
+      })
+      .catch(function () {
+        showToast("Couldn't access the camera — check your browser's camera permission, or use Choose Photo instead.", 'error');
+        cameraViewWrap.classList.add('hidden');
+        captureChoice.classList.remove('hidden');
+      });
+  });
+
+  document.getElementById('camera-cancel-btn').addEventListener('click', function () {
+    stopCamera();
+    captureChoice.classList.remove('hidden');
+  });
+
+  document.getElementById('camera-snap-btn').addEventListener('click', function () {
+    if (!cameraVideo.videoWidth) {
+      showToast('Camera is still starting up, try again in a moment.', 'error');
+      return;
+    }
+    var dataUrl = captureFromVideo(cameraVideo);
+    flowState.photoDataUrl = dataUrl;
+    capturePreview.src = dataUrl;
+    stopCamera();
+    capturePreviewWrap.classList.remove('hidden');
+  });
+
+  document.getElementById('retake-btn').addEventListener('click', function () {
+    flowState.photoDataUrl = null;
+    resetCaptureStep();
+  });
+
+  document.getElementById('use-photo-btn').addEventListener('click', function () {
+    stopCamera();
+    closeModal('modal-capture');
+    openFoodPickModal('new');
+  });
+
+  /* ---- Food pick step ---- */
+  function openFoodPickModal(target) {
+    foodPickReturnTarget = target || 'new';
+    foodSearchQuery = '';
+    foodCategory = 'all';
+    document.getElementById('food-search').value = '';
+    renderFoodCategories();
+    renderFoodGrid();
+    showModal('modal-food-pick');
+  }
+
+  document.getElementById('food-pick-back-btn').addEventListener('click', function () {
+    closeModal('modal-food-pick');
+    if (foodPickReturnTarget === 'detail') {
+      showModal('modal-entry-detail');
+    } else {
+      showModal('modal-capture');
+    }
+  });
+
+  function renderFoodCategories() {
+    var hasCustom = state.customFoods && state.customFoods.length;
+    var cats = CATEGORIES.filter(function (c) { return c.id !== 'mine' || hasCustom; });
+    if (foodCategory === 'mine' && !hasCustom) foodCategory = 'all';
+    var wrap = document.getElementById('food-categories');
+    wrap.innerHTML = cats.map(function (c) {
+      var icon = c.char
+        ? '<svg class="cat-icon" width="18" height="21" viewBox="0 0 140 160" aria-hidden="true"><use href="#' + c.char + '"></use></svg>'
+        : c.emoji;
+      return '<button type="button" class="category-pill' + (c.id === foodCategory ? ' active' : '') + '" data-cat="' + c.id + '">' + icon + ' ' + c.label + '</button>';
+    }).join('');
+    wrap.querySelectorAll('.category-pill').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        foodCategory = btn.dataset.cat;
+        renderFoodCategories();
+        renderFoodGrid();
+      });
+    });
+  }
+
+  function renderFoodGrid() {
+    var grid = document.getElementById('food-grid');
+    var q = foodSearchQuery.trim().toLowerCase();
+    var list = getAllFoods().filter(function (f) {
+      if (f.id === 'custom') return true;
+      if (foodCategory !== 'all' && f.category !== foodCategory) return false;
+      if (q && f.name.toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+    if (!list.length) {
+      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;">' +
+        '<svg class="mascot mascot-wobble" width="60" height="69" viewBox="0 0 140 160" aria-hidden="true"><use href="#char-pizza"></use></svg>' +
+        '<p style="font-weight:700;opacity:0.6;margin-top:6px;">No foods found. Try "Custom".</p>' +
+        '</div>';
+      return;
+    }
+    grid.innerHTML = list.map(function (f) {
+      return '<button type="button" class="food-item-btn" data-food="' + f.id + '">' +
+        '<span class="emoji">' + f.emoji + '</span>' +
+        '<span>' + escapeHtml(f.name) + '</span>' +
+        (f.id === 'custom' ? '' : '<span class="cal">~' + f.calories + ' cal</span>') +
+        '</button>';
+    }).join('');
+    grid.querySelectorAll('.food-item-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () { onFoodSelected(btn.dataset.food); });
+    });
+  }
+
+  document.getElementById('food-search').addEventListener('input', function (e) {
+    foodSearchQuery = e.target.value;
+    renderFoodGrid();
+  });
+
+  function onFoodSelected(foodId) {
+    var food = getAllFoods().filter(function (f) { return f.id === foodId; })[0];
+    if (!food) return;
+    closeModal('modal-food-pick');
+    if (foodPickReturnTarget === 'detail') {
+      editState.foodOverride = food;
+      var day = getDay(editState.dateStr);
+      var entry = day.entries.filter(function (e) { return e.id === editState.id; })[0];
+      if (entry) {
+        renderEntryDetailModal(entry);
+        document.getElementById('detail-calorie-input').value = food.id === 'custom' ? '' : food.calories;
+      }
+      showModal('modal-entry-detail');
+    } else {
+      flowState.food = food;
+      openPortionModal();
+    }
+  }
+
+  /* ---- Portion step ---- */
+  function currentPortionCalories() {
+    if (flowState.food.id === 'custom') {
+      var raw = document.getElementById('custom-calorie-input').value.trim();
+      if (raw === '') return null;
+      var n = Number(raw);
+      return isNaN(n) ? null : Math.max(0, Math.round(n));
+    }
+    return Math.round(flowState.food.calories * flowState.portion.multiplier);
+  }
+
+  function updatePortionCaloriePreview() {
+    var calories = currentPortionCalories();
+    var el = document.getElementById('calorie-preview');
+    el.textContent = calories == null ? 'No calories — just the photo' : '≈ ' + calories + ' cal';
+  }
+
+  function renderCustomEmojiPicker() {
+    var wrap = document.getElementById('custom-emoji-picker');
+    wrap.innerHTML = CUSTOM_EMOJI_CHOICES.map(function (em) {
+      return '<button type="button" class="emoji-swatch' + (em === selectedCustomEmoji ? ' active' : '') + '" data-emoji="' + em + '">' + em + '</button>';
+    }).join('');
+    wrap.querySelectorAll('.emoji-swatch').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        selectedCustomEmoji = btn.dataset.emoji;
+        wrap.querySelectorAll('.emoji-swatch').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+      });
+    });
+  }
+
+  function openPortionModal() {
+    var isCustom = flowState.food.id === 'custom';
+    flowState.portion = flowState.portion || PORTIONS[1];
+    renderPortionFoodPreview('portion-food-preview', flowState.food);
+    document.getElementById('portion-grid').classList.toggle('hidden', isCustom);
+    document.getElementById('custom-calorie-wrap').classList.toggle('hidden', !isCustom);
+    if (!isCustom) {
+      renderPortionGrid('portion-grid', flowState.portion.id, function (p) {
+        flowState.portion = p;
+        updatePortionCaloriePreview();
+      });
+    } else {
+      document.getElementById('custom-food-name-input').value = '';
+      document.getElementById('custom-calorie-input').value = '';
+      document.getElementById('save-custom-checkbox').checked = false;
+      document.getElementById('custom-emoji-picker-wrap').classList.add('hidden');
+      selectedCustomEmoji = CUSTOM_EMOJI_CHOICES[0];
+      renderCustomEmojiPicker();
+    }
+    updatePortionCaloriePreview();
+    showModal('modal-portion');
+  }
+
+  document.getElementById('portion-back-btn').addEventListener('click', function () {
+    closeModal('modal-portion');
+    openFoodPickModal(foodPickReturnTarget);
+  });
+
+  document.getElementById('custom-calorie-input').addEventListener('input', updatePortionCaloriePreview);
+  document.getElementById('save-custom-checkbox').addEventListener('change', function (e) {
+    document.getElementById('custom-emoji-picker-wrap').classList.toggle('hidden', !e.target.checked);
+  });
+
+  document.getElementById('save-entry-btn').addEventListener('click', function () {
+    var isCustomFlow = flowState.food.id === 'custom';
+    var calories = currentPortionCalories();
+    var foodName = flowState.food.name;
+    var foodEmoji = flowState.food.emoji;
+    var foodIdForEntry = flowState.food.id;
+    var baseCaloriesForEntry = flowState.food.calories;
+    var savedNewFoodName = null;
+
+    if (isCustomFlow) {
+      var nameVal = document.getElementById('custom-food-name-input').value.trim();
+      foodName = nameVal || 'Custom Food';
+      foodEmoji = selectedCustomEmoji;
+      baseCaloriesForEntry = calories;
+
+      if (document.getElementById('save-custom-checkbox').checked) {
+        if (!nameVal) {
+          showToast('Enter a name to save this as a quick-pick.', 'error');
+          return;
+        }
+        if (calories == null) {
+          showToast('Enter calories to save this as a reusable quick-pick, or uncheck "Save" to just log the photo.', 'error');
+          return;
+        }
+        var newFood = {
+          id: 'mine_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name: nameVal,
+          emoji: selectedCustomEmoji,
+          category: 'mine',
+          calories: calories
+        };
+        state.customFoods = state.customFoods || [];
+        state.customFoods.push(newFood);
+        saveState();
+        foodIdForEntry = newFood.id;
+        savedNewFoodName = nameVal;
+      }
+    }
+
+    var btn = document.getElementById('save-entry-btn');
+    btn.disabled = true;
+    var entry = {
+      id: 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+      ts: Date.now(),
+      foodId: foodIdForEntry,
+      foodName: foodName,
+      emoji: foodEmoji,
+      baseCalories: baseCaloriesForEntry,
+      portionId: isCustomFlow ? 'custom' : flowState.portion.id,
+      portionMultiplier: isCustomFlow ? 1 : flowState.portion.multiplier,
+      calories: calories,
+      photo: flowState.photoDataUrl
+    };
+    var ok = addEntry(currentDate, entry);
+    btn.disabled = false;
+    if (ok) {
+      closeModal('modal-portion');
+      flowState = null;
+      render();
+      showSuccessToast('Logged ' + entry.emoji + ' ' + (entry.calories != null ? entry.calories + ' cal' : foodName));
+      triggerFabBounce();
+      if (savedNewFoodName) {
+        showToast('Saved "' + savedNewFoodName + '" to your quick-picks ⭐', 'success');
+      }
+    }
+  });
+
+  function triggerFabBounce() {
+    var fab = document.getElementById('fab-add');
+    fab.classList.remove('bounce-once');
+    void fab.offsetWidth;
+    fab.classList.add('bounce-once');
+  }
+
+  /* ---- Entry detail (edit/delete) ---- */
+  function currentDetailFood(entry) {
+    if (editState.foodOverride) return editState.foodOverride;
+    var dbFood = getAllFoods().filter(function (f) { return f.id === entry.foodId; })[0];
+    return dbFood || { id: entry.foodId, name: entry.foodName, emoji: entry.emoji, calories: entry.baseCalories };
+  }
+
+  function renderEntryDetailModal(entry) {
+    document.getElementById('detail-photo').src = entry.photo;
+    var food = currentDetailFood(entry);
+    document.getElementById('detail-food-preview').innerHTML =
+      '<span class="emoji">' + escapeHtml(food.emoji) + '</span><span>' + escapeHtml(food.name) + '</span>';
+    var isCustomFood = food.id === 'custom';
+    var portionGrid = document.getElementById('detail-portion-grid');
+    portionGrid.classList.toggle('hidden', isCustomFood);
+    if (!isCustomFood) {
+      var activeId = PORTION_IDS.indexOf(entry.portionId) !== -1 ? entry.portionId : 'medium';
+      renderPortionGrid('detail-portion-grid', activeId, function (p) {
+        document.getElementById('detail-calorie-input').value = Math.round(food.calories * p.multiplier);
+      });
+    }
+    document.getElementById('detail-calorie-input').value = entry.calories;
+  }
+
+  function openEntryDetail(dateStr, id) {
+    var day = getDay(dateStr);
+    var entry = day.entries.filter(function (e) { return e.id === id; })[0];
+    if (!entry) return;
+    editState = { dateStr: dateStr, id: id, foodOverride: null };
+    renderEntryDetailModal(entry);
+    showModal('modal-entry-detail');
+  }
+
+  document.getElementById('detail-change-food-btn').addEventListener('click', function () {
+    closeModal('modal-entry-detail');
+    openFoodPickModal('detail');
+  });
+
+  document.getElementById('detail-save-btn').addEventListener('click', function () {
+    var day = getDay(editState.dateStr);
+    var entry = day.entries.filter(function (e) { return e.id === editState.id; })[0];
+    if (!entry) return;
+    var rawCalories = document.getElementById('detail-calorie-input').value.trim();
+    var newCalories = rawCalories === '' ? null : Math.max(0, Math.round(Number(rawCalories) || 0));
+    var activePortionBtn = document.querySelector('#detail-portion-grid .portion-btn.active');
+    var patch = { calories: newCalories };
+    if (editState.foodOverride) {
+      patch.foodId = editState.foodOverride.id;
+      patch.foodName = editState.foodOverride.name;
+      patch.emoji = editState.foodOverride.emoji;
+      patch.baseCalories = editState.foodOverride.calories;
+    }
+    if (activePortionBtn) {
+      patch.portionId = activePortionBtn.dataset.portion;
+      var p = PORTIONS.filter(function (pp) { return pp.id === patch.portionId; })[0];
+      patch.portionMultiplier = p ? p.multiplier : 1;
+    }
+    var ok = updateEntry(editState.dateStr, editState.id, patch);
+    if (ok) {
+      closeModal('modal-entry-detail');
+      editState = null;
+      render();
+      showToast('Entry updated.', 'success');
+    }
+  });
+
+  document.getElementById('detail-delete-btn').addEventListener('click', function () {
+    if (!window.confirm('Delete this entry?')) return;
+    var ok = deleteEntry(editState.dateStr, editState.id);
+    if (ok) {
+      closeModal('modal-entry-detail');
+      editState = null;
+      render();
+      showToast('Entry deleted.', 'success');
+    }
+  });
+
+  /* ---- Goal modal ---- */
+  document.getElementById('goal-chip').addEventListener('click', function () {
+    document.getElementById('goal-input').value = state.goal || '';
+    showModal('modal-goal');
+  });
+  document.getElementById('goal-save-btn').addEventListener('click', function () {
+    var val = Math.max(0, Math.round(Number(document.getElementById('goal-input').value) || 0));
+    state.goal = val;
+    var ok = saveState();
+    if (ok) {
+      closeModal('modal-goal');
+      render();
+      showToast('Goal updated!', 'success');
+    }
+  });
+
+  /* ---- Date nav ---- */
+  document.getElementById('prev-day-btn').addEventListener('click', prevDay);
+  document.getElementById('next-day-btn').addEventListener('click', nextDay);
+  document.getElementById('date-nav-input').addEventListener('change', function (e) {
+    if (e.target.value) goToDate(e.target.value);
+  });
+
+  /* ---- Calendar ---- */
+  var calendarMonth = null; // Date, day=1
+
+  function openCalendarModal() {
+    var d = parseDateStr(currentDate);
+    calendarMonth = new Date(d.getFullYear(), d.getMonth(), 1);
+    renderCalendar();
+    showModal('modal-calendar');
+  }
+
+  function renderCalendar() {
+    var label = calendarMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    document.getElementById('cal-month-label').textContent = label;
+
+    var now = new Date();
+    var curMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    document.getElementById('cal-next-month').disabled = calendarMonth.getTime() >= curMonthStart.getTime();
+
+    document.getElementById('calendar-goal-hint').classList.toggle('hidden', state.goal > 0);
+
+    var year = calendarMonth.getFullYear();
+    var month = calendarMonth.getMonth();
+    var firstDay = new Date(year, month, 1);
+    var startWeekday = firstDay.getDay();
+    var daysInMonth = new Date(year, month + 1, 0).getDate();
+    var todayS = todayStr();
+
+    var cells = [];
+    for (var i = 0; i < startWeekday; i++) cells.push('<div class="calendar-cell calendar-cell-empty"></div>');
+    for (var day = 1; day <= daysInMonth; day++) {
+      var dateObj = new Date(year, month, day);
+      var dateStr = toDateStr(dateObj);
+      var isFuture = dateStr > todayS;
+      var dayData = state.days[dateStr];
+      var statusClass = '';
+      if (dayData && dayData.entries.length && state.goal > 0) {
+        var total = computeDayTotal(dayData.entries);
+        statusClass = total <= state.goal ? 'cal-under' : 'cal-over';
+      }
+      var classes = 'calendar-cell ' + statusClass;
+      if (dateStr === todayS) classes += ' cal-today';
+      if (dateStr === currentDate) classes += ' cal-selected';
+      if (isFuture) classes += ' cal-future';
+      cells.push('<button type="button" class="' + classes + '" data-date="' + dateStr + '"' + (isFuture ? ' disabled' : '') + '>' + day + '</button>');
+    }
+    document.getElementById('calendar-grid').innerHTML = cells.join('');
+    document.querySelectorAll('#calendar-grid .calendar-cell:not(.calendar-cell-empty):not([disabled])').forEach(function (cell) {
+      cell.addEventListener('click', function () {
+        goToDate(cell.dataset.date);
+        closeModal('modal-calendar');
+      });
+    });
+  }
+
+  document.getElementById('calendar-btn').addEventListener('click', openCalendarModal);
+  document.getElementById('cal-prev-month').addEventListener('click', function () {
+    calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() - 1, 1);
+    renderCalendar();
+  });
+  document.getElementById('cal-next-month').addEventListener('click', function () {
+    var next = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 1);
+    var now = new Date();
+    var curMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    if (next.getTime() > curMonthStart.getTime()) return;
+    calendarMonth = next;
+    renderCalendar();
+  });
+
+  /* ---- Generic modal close wiring ---- */
+  document.querySelectorAll('.close-modal').forEach(function (btn) {
+    btn.addEventListener('click', function () { closeModal(btn.dataset.close); });
+  });
+  document.querySelectorAll('.modal-overlay').forEach(function (overlay) {
+    overlay.addEventListener('click', function (e) {
+      if (e.target === overlay) closeModal(overlay.id);
+    });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeAllModals();
+  });
+
+  /* ===== INIT ===== */
+  function init() {
+    document.getElementById('date-nav-input').max = todayStr();
+    render();
+  }
+  document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html>
