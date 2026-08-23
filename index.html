@@ -347,6 +347,20 @@ label { font-weight: 800; font-size: 0.85rem; }
 .capture-actions .btn { flex: 1; }
 
 /* ===== FOOD PICK ===== */
+.custom-food-btn {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 12px 14px; margin-bottom: 10px;
+  border: 3px solid var(--ink); border-radius: var(--radius-sm);
+  background: var(--white-glove); cursor: pointer; text-align: left;
+  font-weight: 800; font-size: 0.95rem; color: var(--ink);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--ink);
+}
+.custom-food-btn:active { animation: stamp-thump 0.35s ease; }
+.custom-food-btn .emoji { font-size: 1.7rem; flex: none; }
+.custom-food-btn .hint {
+  font-weight: 600; font-size: 0.72rem; opacity: 0.65;
+  margin-left: auto; text-align: right; text-transform: none;
+}
 .food-categories { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
 .category-pill {
   flex: none; padding: 7px 13px;
@@ -627,6 +641,11 @@ label { font-weight: 800; font-size: 0.85rem; }
       <button class="icon-btn close-modal" data-close="modal-food-pick" aria-label="Close">✕</button>
     </div>
     <div class="modal-body">
+      <button type="button" id="custom-food-top-btn" class="custom-food-btn">
+        <span class="emoji">❓</span>
+        <span>Custom / Other</span>
+        <span class="hint">log anything, type your own</span>
+      </button>
       <input type="search" id="food-search" placeholder="Search foods…">
       <div id="food-categories" class="food-categories"></div>
       <div id="food-grid" class="food-grid"></div>
@@ -808,6 +827,7 @@ label { font-weight: 800; font-size: 0.85rem; }
     { id: 'veg', label: 'Veg', emoji: '🥦', char: 'char-broccoli' },
     { id: 'protein', label: 'Protein', emoji: '🍗' },
     { id: 'carb', label: 'Carbs', emoji: '🍞' },
+    { id: 'meals', label: 'Meals', emoji: '🍽️' },
     { id: 'fastfood', label: 'Fast Food', emoji: '🍔', char: 'char-burger' },
     { id: 'snack', label: 'Snacks', emoji: '🍿' },
     { id: 'drink', label: 'Drinks', emoji: '🥤' },
@@ -825,6 +845,11 @@ label { font-weight: 800; font-size: 0.85rem; }
     { id: 'watermelon', name: 'Watermelon (slice)', emoji: '🍉', category: 'fruit', calories: 86 },
     { id: 'peach', name: 'Peach', emoji: '🍑', category: 'fruit', calories: 59 },
     { id: 'pineapple', name: 'Pineapple (cup)', emoji: '🍍', category: 'fruit', calories: 82 },
+    { id: 'blueberries', name: 'Blueberries (cup)', emoji: '🫐', category: 'fruit', calories: 84 },
+    { id: 'mango', name: 'Mango (cup)', emoji: '🥭', category: 'fruit', calories: 99 },
+    { id: 'pear', name: 'Pear', emoji: '🍐', category: 'fruit', calories: 101 },
+    { id: 'cherries', name: 'Cherries (cup)', emoji: '🍒', category: 'fruit', calories: 87 },
+    { id: 'kiwi', name: 'Kiwi', emoji: '🥝', category: 'fruit', calories: 42 },
     { id: 'broccoli', name: 'Broccoli', emoji: '🥦', category: 'veg', calories: 55 },
     { id: 'carrot', name: 'Carrot', emoji: '🥕', category: 'veg', calories: 25 },
     { id: 'salad', name: 'Garden Salad', emoji: '🥗', category: 'veg', calories: 150 },
@@ -832,6 +857,12 @@ label { font-weight: 800; font-size: 0.85rem; }
     { id: 'tomato', name: 'Tomato', emoji: '🍅', category: 'veg', calories: 22 },
     { id: 'potato', name: 'Baked Potato', emoji: '🥔', category: 'veg', calories: 161 },
     { id: 'avocado', name: 'Avocado (half)', emoji: '🥑', category: 'veg', calories: 160 },
+    { id: 'cucumber', name: 'Cucumber (cup)', emoji: '🥒', category: 'veg', calories: 16 },
+    { id: 'spinach', name: 'Spinach (cooked cup)', emoji: '🥬', category: 'veg', calories: 41 },
+    { id: 'sweetpotato', name: 'Sweet Potato', emoji: '🍠', category: 'veg', calories: 103 },
+    { id: 'bellpepper', name: 'Bell Pepper', emoji: '🫑', category: 'veg', calories: 24 },
+    { id: 'mushroom', name: 'Mushrooms (cup)', emoji: '🍄', category: 'veg', calories: 15 },
+    { id: 'onion', name: 'Onion', emoji: '🧅', category: 'veg', calories: 44 },
     { id: 'chicken', name: 'Grilled Chicken Breast', emoji: '🍗', category: 'protein', calories: 165 },
     { id: 'egg', name: 'Egg', emoji: '🥚', category: 'protein', calories: 78 },
     { id: 'steak', name: 'Steak', emoji: '🥩', category: 'protein', calories: 271 },
@@ -839,6 +870,9 @@ label { font-weight: 800; font-size: 0.85rem; }
     { id: 'shrimp', name: 'Shrimp (6 pcs)', emoji: '🍤', category: 'protein', calories: 84 },
     { id: 'tofu', name: 'Tofu (cup)', emoji: '🍢', category: 'protein', calories: 181 },
     { id: 'beans', name: 'Beans (cup)', emoji: '🫘', category: 'protein', calories: 227 },
+    { id: 'turkey', name: 'Turkey Breast', emoji: '🦃', category: 'protein', calories: 135 },
+    { id: 'bacon', name: 'Bacon (3 slices)', emoji: '🥓', category: 'protein', calories: 129 },
+    { id: 'peanutbutter', name: 'Peanut Butter (2 tbsp)', emoji: '🥜', category: 'protein', calories: 188 },
     { id: 'rice', name: 'White Rice (cup)', emoji: '🍚', category: 'carb', calories: 205 },
     { id: 'bread', name: 'Bread Slice', emoji: '🍞', category: 'carb', calories: 79 },
     { id: 'pasta', name: 'Pasta (cup)', emoji: '🍝', category: 'carb', calories: 220 },
@@ -846,6 +880,49 @@ label { font-weight: 800; font-size: 0.85rem; }
     { id: 'pancakes', name: 'Pancakes (stack)', emoji: '🥞', category: 'carb', calories: 350 },
     { id: 'cereal', name: 'Cereal (bowl)', emoji: '🥣', category: 'carb', calories: 210 },
     { id: 'oatmeal', name: 'Oatmeal (bowl)', emoji: '🍲', category: 'carb', calories: 158 },
+    { id: 'tortilla', name: 'Tortilla', emoji: '🫓', category: 'carb', calories: 90 },
+    { id: 'waffle', name: 'Waffle', emoji: '🧇', category: 'carb', calories: 218 },
+    { id: 'croissant', name: 'Croissant', emoji: '🥐', category: 'carb', calories: 231 },
+    { id: 'avocadotoast', name: 'Avocado Toast', emoji: '🥑', category: 'meals', calories: 290 },
+    { id: 'breakfastburrito', name: 'Breakfast Burrito', emoji: '🌯', category: 'meals', calories: 450 },
+    { id: 'caesarsalad', name: 'Chicken Caesar Salad', emoji: '🥗', category: 'meals', calories: 350 },
+    { id: 'greeksalad', name: 'Greek Salad', emoji: '🫒', category: 'meals', calories: 320 },
+    { id: 'bolognese', name: 'Spaghetti Bolognese', emoji: '🍝', category: 'meals', calories: 430 },
+    { id: 'alfredo', name: 'Chicken Alfredo', emoji: '🧀', category: 'meals', calories: 520 },
+    { id: 'lasagna', name: 'Lasagna', emoji: '🍅', category: 'meals', calories: 480 },
+    { id: 'friedrice', name: 'Chicken Fried Rice', emoji: '🍚', category: 'meals', calories: 450 },
+    { id: 'tikkamasala', name: 'Chicken Tikka Masala', emoji: '🍛', category: 'meals', calories: 450 },
+    { id: 'stirfry', name: 'Beef Stir Fry', emoji: '🥘', category: 'meals', calories: 420 },
+    { id: 'salmonveggies', name: 'Grilled Salmon & Veggies', emoji: '🐟', category: 'meals', calories: 400 },
+    { id: 'clubsandwich', name: 'Turkey Club Sandwich', emoji: '🥪', category: 'meals', calories: 470 },
+    { id: 'fishtacos', name: 'Fish Tacos', emoji: '🌮', category: 'meals', calories: 380 },
+    { id: 'pokebowl', name: 'Poke Bowl', emoji: '🍱', category: 'meals', calories: 400 },
+    { id: 'bibimbap', name: 'Bibimbap', emoji: '🍲', category: 'meals', calories: 500 },
+    { id: 'pho', name: 'Pho', emoji: '🍜', category: 'meals', calories: 350 },
+    { id: 'falafelwrap', name: 'Falafel Wrap', emoji: '🧆', category: 'meals', calories: 380 },
+    { id: 'shepherdspie', name: "Shepherd's Pie", emoji: '🥧', category: 'meals', calories: 430 },
+    { id: 'chili', name: 'Chili (bowl)', emoji: '🌶️', category: 'meals', calories: 380 },
+    { id: 'padthai', name: 'Pad Thai', emoji: '🍤', category: 'meals', calories: 430 },
+    { id: 'chickenrice', name: 'Hainanese Chicken Rice', emoji: '🍗', category: 'meals', calories: 600 },
+    { id: 'charkwayteow', name: 'Char Kway Teow', emoji: '🍳', category: 'meals', calories: 740 },
+    { id: 'laksa', name: 'Laksa', emoji: '🥥', category: 'meals', calories: 600 },
+    { id: 'nasilemak', name: 'Nasi Lemak', emoji: '🍃', category: 'meals', calories: 500 },
+    { id: 'satay', name: 'Satay (5 skewers)', emoji: '🍢', category: 'meals', calories: 350 },
+    { id: 'rotiprata', name: 'Roti Prata (2 pcs)', emoji: '🫓', category: 'meals', calories: 300 },
+    { id: 'bakkutteh', name: 'Bak Kut Teh', emoji: '🍖', category: 'meals', calories: 450 },
+    { id: 'hokkienmee', name: 'Hokkien Mee', emoji: '🦐', category: 'meals', calories: 600 },
+    { id: 'wontonnoodles', name: 'Wonton Noodles', emoji: '🥟', category: 'meals', calories: 400 },
+    { id: 'chillicrab', name: 'Chilli Crab (half)', emoji: '🦀', category: 'meals', calories: 700 },
+    { id: 'fishheadcurry', name: 'Fish Head Curry', emoji: '🫕', category: 'meals', calories: 550 },
+    { id: 'kayatoast', name: 'Kaya Toast', emoji: '🍞', category: 'meals', calories: 250 },
+    { id: 'popiah', name: 'Popiah', emoji: '🥬', category: 'meals', calories: 200 },
+    { id: 'rojak', name: 'Rojak', emoji: '🍍', category: 'meals', calories: 280 },
+    { id: 'currypuff', name: 'Curry Puff (2 pcs)', emoji: '🥐', category: 'meals', calories: 250 },
+    { id: 'teriyakichicken', name: 'Teriyaki Chicken & Rice', emoji: '🐔', category: 'meals', calories: 550 },
+    { id: 'kimbap', name: 'Kimbap', emoji: '🍙', category: 'meals', calories: 350 },
+    { id: 'bulgogi', name: 'Bulgogi & Rice', emoji: '🥩', category: 'meals', calories: 550 },
+    { id: 'meegoreng', name: 'Mee Goreng', emoji: '🍥', category: 'meals', calories: 450 },
+    { id: 'charsiu', name: 'Char Siu Rice', emoji: '🥓', category: 'meals', calories: 550 },
     { id: 'burger', name: 'Burger', emoji: '🍔', category: 'fastfood', calories: 550 },
     { id: 'pizza', name: 'Pizza Slice', emoji: '🍕', category: 'fastfood', calories: 285 },
     { id: 'fries', name: 'French Fries', emoji: '🍟', category: 'fastfood', calories: 365 },
@@ -854,6 +931,11 @@ label { font-weight: 800; font-size: 0.85rem; }
     { id: 'burrito', name: 'Burrito', emoji: '🌯', category: 'fastfood', calories: 445 },
     { id: 'sandwich', name: 'Sandwich', emoji: '🥪', category: 'fastfood', calories: 350 },
     { id: 'sushi', name: 'Sushi Roll', emoji: '🍣', category: 'fastfood', calories: 255 },
+    { id: 'nuggets', name: 'Chicken Nuggets (6 pcs)', emoji: '🍗', category: 'fastfood', calories: 280 },
+    { id: 'quesadilla', name: 'Quesadilla', emoji: '🧀', category: 'fastfood', calories: 490 },
+    { id: 'gyro', name: 'Gyro Wrap', emoji: '🥙', category: 'fastfood', calories: 440 },
+    { id: 'dumplings', name: 'Dumplings (6 pcs)', emoji: '🥟', category: 'fastfood', calories: 300 },
+    { id: 'ramen', name: 'Ramen Bowl', emoji: '🍜', category: 'fastfood', calories: 380 },
     { id: 'chips', name: 'Potato Chips (bag)', emoji: '🥔', category: 'snack', calories: 160 },
     { id: 'popcorn', name: 'Popcorn (bowl)', emoji: '🍿', category: 'snack', calories: 150 },
     { id: 'nuts', name: 'Mixed Nuts (handful)', emoji: '🥜', category: 'snack', calories: 170 },
@@ -861,6 +943,8 @@ label { font-weight: 800; font-size: 0.85rem; }
     { id: 'crackers', name: 'Crackers (handful)', emoji: '🍘', category: 'snack', calories: 120 },
     { id: 'yogurt', name: 'Yogurt Cup', emoji: '🥣', category: 'snack', calories: 150 },
     { id: 'cheese', name: 'Cheese Slice', emoji: '🧀', category: 'snack', calories: 113 },
+    { id: 'granolabar', name: 'Granola Bar', emoji: '🍫', category: 'snack', calories: 190 },
+    { id: 'hummus', name: 'Hummus & Veggies', emoji: '🥕', category: 'snack', calories: 130 },
     { id: 'soda', name: 'Soda', emoji: '🥤', category: 'drink', calories: 150 },
     { id: 'coffee', name: 'Coffee w/ Milk', emoji: '☕', category: 'drink', calories: 40 },
     { id: 'beer', name: 'Beer', emoji: '🍺', category: 'drink', calories: 154 },
@@ -868,6 +952,9 @@ label { font-weight: 800; font-size: 0.85rem; }
     { id: 'juice', name: 'Fruit Juice', emoji: '🧃', category: 'drink', calories: 110 },
     { id: 'milk', name: 'Milk (glass)', emoji: '🥛', category: 'drink', calories: 122 },
     { id: 'smoothie', name: 'Smoothie', emoji: '🍹', category: 'drink', calories: 220 },
+    { id: 'tea', name: 'Tea (plain)', emoji: '🍵', category: 'drink', calories: 2 },
+    { id: 'bubbletea', name: 'Bubble Tea', emoji: '🧋', category: 'drink', calories: 300 },
+    { id: 'sparklingwater', name: 'Sparkling Water', emoji: '💧', category: 'drink', calories: 0 },
     { id: 'donut', name: 'Donut', emoji: '🍩', category: 'dessert', calories: 250 },
     { id: 'icecream', name: 'Ice Cream Scoop', emoji: '🍦', category: 'dessert', calories: 137 },
     { id: 'cookie', name: 'Cookie', emoji: '🍪', category: 'dessert', calories: 78 },
@@ -875,6 +962,8 @@ label { font-weight: 800; font-size: 0.85rem; }
     { id: 'chocolate', name: 'Chocolate Bar', emoji: '🍫', category: 'dessert', calories: 210 },
     { id: 'candy', name: 'Candy', emoji: '🍬', category: 'dessert', calories: 60 },
     { id: 'cupcake', name: 'Cupcake', emoji: '🧁', category: 'dessert', calories: 305 },
+    { id: 'pie', name: 'Pie Slice', emoji: '🥧', category: 'dessert', calories: 320 },
+    { id: 'milkshake', name: 'Milkshake', emoji: '🍨', category: 'dessert', calories: 350 },
     { id: 'custom', name: 'Custom / Other', emoji: '❓', category: 'other', calories: 0 }
   ];
 
@@ -1350,7 +1439,7 @@ label { font-weight: 800; font-size: 0.85rem; }
     var grid = document.getElementById('food-grid');
     var q = foodSearchQuery.trim().toLowerCase();
     var list = getAllFoods().filter(function (f) {
-      if (f.id === 'custom') return true;
+      if (f.id === 'custom') return false;
       if (foodCategory !== 'all' && f.category !== foodCategory) return false;
       if (q && f.name.toLowerCase().indexOf(q) === -1) return false;
       return true;
@@ -1358,7 +1447,7 @@ label { font-weight: 800; font-size: 0.85rem; }
     if (!list.length) {
       grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;">' +
         '<svg class="mascot mascot-wobble" width="60" height="69" viewBox="0 0 140 160" aria-hidden="true"><use href="#char-pizza"></use></svg>' +
-        '<p style="font-weight:700;opacity:0.6;margin-top:6px;">No foods found. Try "Custom".</p>' +
+        '<p style="font-weight:700;opacity:0.6;margin-top:6px;">No foods found. Try "Custom / Other" above.</p>' +
         '</div>';
       return;
     }
@@ -1366,7 +1455,7 @@ label { font-weight: 800; font-size: 0.85rem; }
       return '<button type="button" class="food-item-btn" data-food="' + f.id + '">' +
         '<span class="emoji">' + f.emoji + '</span>' +
         '<span>' + escapeHtml(f.name) + '</span>' +
-        (f.id === 'custom' ? '' : '<span class="cal">~' + f.calories + ' cal</span>') +
+        '<span class="cal">~' + f.calories + ' cal</span>' +
         '</button>';
     }).join('');
     grid.querySelectorAll('.food-item-btn').forEach(function (btn) {
@@ -1377,6 +1466,10 @@ label { font-weight: 800; font-size: 0.85rem; }
   document.getElementById('food-search').addEventListener('input', function (e) {
     foodSearchQuery = e.target.value;
     renderFoodGrid();
+  });
+
+  document.getElementById('custom-food-top-btn').addEventListener('click', function () {
+    onFoodSelected('custom');
   });
 
   function onFoodSelected(foodId) {
